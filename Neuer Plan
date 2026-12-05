@@ -1,1 +1,300 @@
+LADYBUG – Game Design Dokument
 
+Aktueller Konzeptstand
+
+⸻
+
+Kapitel 1 – Allgemeines Spielkonzept
+
+* Arbeitstitel: Ladybug
+* Genre: 2D-Metroidvania
+* Spielstil / Inspiration: Hollow Knight
+* Perspektive: 2D
+* Hauptcharakter: Ladybug – ein Marienkäfer, inspiriert von einem persönlichen Marienkäfer-Kuscheltier.
+* Grundkonzept: Eine große, zusammenhängende Spielwelt, die aus mehreren eigenständigen Gebieten besteht.
+* Die Spielwelt soll größer und umfangreicher werden als ursprünglich geplant.
+* Es gibt vier grundlegende Richtungen bzw. Storybereiche:
+    * Oben: Große Nebenstory
+    * Unten: Große Nebenstory
+    * Seitlich: Große Nebenstory
+    * Rechts: Hauptgeschichte
+* Die drei Nebenstorys können grundsätzlich in unterschiedlicher Reihenfolge abgeschlossen werden.
+* Die Reihenfolge beeinflusst den Zustand der Spielwelt.
+* Bereits abgeschlossene Kapitel können dazu führen, dass sich andere Gebiete verändern, bevor der Spieler sie überhaupt betritt.
+* Die Hauptgeschichte bleibt von diesen Veränderungen weitgehend unberührt.
+* Jedes der vier Gebiete soll ein eigenes übergeordnetes Problem bzw. Thema behandeln.
+* Jedes Gebiet soll eine eigene Message vermitteln.
+* Pro Gebiet gibt es drei besonders wichtige Charaktere, die die jeweilige Geschichte vorantreiben.
+* Weitere Nebencharaktere können zusätzlich vorkommen.
+* Die drei Hauptcharaktere sollen miteinander interagieren, Konflikte austragen und unterschiedliche Interessen verfolgen.
+
+Storyumfang
+
+* Die einzelnen großen Storybereiche sollen ungefähr zwei Stunden Story-Gameplay umfassen.
+* Je nach Spielweise, Erkundung und Geschwindigkeit kann die tatsächliche Spielzeit stark variieren.
+* Die Welt soll auch abseits der Hauptaufgaben umfangreich erkundbar sein.
+
+⸻
+
+Kapitel 2 – Oberes Gebiet: Die Welt des Fliegens
+
+Grundkonzept
+
+* Eine große, zusammenhängende Nebenwelt.
+* Thematischer Schwerpunkt: Fliegen.
+* Die Welt besteht aus drei vertikal angeordneten Teilgebieten:
+    1. Untere Ebene: Gartenlandschaft mit Blumen, Sträuchern und Pflanzen.
+    2. Mittlere Ebene: Baumlandschaft mit größeren Bäumen und entsprechenden Lebensräumen.
+    3. Obere Ebene: Baumkronen und die höchsten Bereiche der Vegetation.
+* Das Gebiet soll ähnlich umfangreich und verwinkelt wie ein großes Hollow-Knight-Gebiet sein.
+* Drei wichtige Hauptcharaktere treiben die Geschichte voran.
+* Die Geschichte soll eher in Form einer Schnitzeljagd aufgebaut sein.
+* Die drei Charaktere stehen miteinander in Verbindung und treiben die Handlung voran.
+
+Thematischer Schwerpunkt
+
+* Einsamkeit als mögliches Hauptthema.
+* Weitere Ausarbeitung der emotionalen Geschichte steht noch aus.
+* Eine eigene Message soll am Ende des Kapitels vermittelt werden.
+* Fliegen soll auch symbolisch eine Bedeutung erhalten.
+* Mögliche Verbindung zwischen persönlicher Entwicklung, Freiheit und dem Überwinden von Hindernissen.
+* Ladybug soll im Verlauf des Gebiets stärker werden und möglicherweise seine Flügel entfalten.
+
+Weltveränderungen
+
+* Noch nicht festgelegt.
+* Das Gebiet soll sich abhängig davon verändern, welche anderen Nebenstorys bereits abgeschlossen wurden.
+* Eine konkrete Veränderung für den Fall, dass der Spieler das obere Gebiet erst als letztes besucht, muss noch entwickelt werden.
+
+Gameplay
+
+* Das Gebiet soll vertikal aufgebaut sein.
+* Erkundung über verschiedene Höhenebenen.
+* Mögliche Verbindung zwischen Flugmechaniken und der Entwicklung von Ladybug.
+* Eine konkrete neue Fähigkeit bzw. Belohnung für den Abschluss des Gebiets ist noch offen.
+
+⸻
+
+Kapitel 3 – Unteres Gebiet: Der Krieg der Königreiche
+
+Grundkonzept
+
+* Große unterirdische Nebenwelt.
+* Zwei rivalisierende Königreiche befinden sich im Krieg.
+* Beide Königreiche werden von jeweils einem König regiert.
+* Der Spieler kann sich einer der beiden Fraktionen anschließen.
+* Die Entscheidung beeinflusst Quests, Waffen und den weiteren Verlauf des Gebiets.
+* Drei wichtige Hauptcharaktere treiben die Geschichte voran.
+* Die beiden Könige gehören zu den zentralen Figuren.
+* Die dritte wichtige Figur ist noch nicht festgelegt.
+
+Mögliche Fraktionen
+
+* Favorisierte Idee: Ameisen gegen Termiten.
+* Alternativen: Ameisen gegen Käfer oder Ameisen gegen Grabspinnen.
+* Beide Fraktionen sollen eigene Eigenschaften, Interessen und Beweggründe besitzen.
+* Keine Fraktion muss grundsätzlich gut oder böse sein.
+
+Fraktions- und Waffenmechanik
+
+* Die Wahl einer Fraktion beeinflusst die verfügbare Waffe.
+* Beispiel Ameisen:
+    * Speer als Waffe.
+    * Größere Reichweite.
+    * Moderater Schaden.
+* Beispiel gegnerische Fraktion:
+    * Dornklinge als Waffe.
+    * Geringere Reichweite.
+    * Höherer Schaden.
+* Durch Aufträge und Kämpfe kann sich der Spieler stärker in den Konflikt einbringen.
+* Jagdaufträge und weitere militärische Aufgaben sind denkbar.
+* Die eigene Fraktion kann im Verlauf der Geschichte durch den Spieler unterstützt werden.
+
+Weltveränderungen
+
+* Wenn der Spieler das Gebiet früh besucht:
+    * Beide Königreiche existieren noch.
+    * Der Krieg ist noch nicht entschieden.
+    * Der Spieler kann sich aktiv einer Fraktion anschließen.
+    * Die Schlacht und ihre Konsequenzen stehen noch bevor.
+* Wenn der Spieler das Gebiet erst nach Abschluss von zwei anderen Nebenstorys besucht:
+    * Der Krieg ist bereits entschieden.
+    * Eine der beiden Fraktionen hat gewonnen.
+    * Die unterlegene Fraktion wurde vertrieben oder stark geschwächt.
+    * Das Gebiet zeigt die Überreste des Krieges.
+    * Schlachtfelder, zerstörte Siedlungen und zurückgelassene Gegenstände prägen die Welt.
+    * Der Spieler erhält neue Aufgaben, beispielsweise das Aufspüren verbliebener Gegner oder das Aufräumen von Widerstandsnestern.
+* Die siegreiche Fraktion soll grundsätzlich festgelegt werden können.
+* Favorisierte Idee: Die Ameisen gewinnen im entsprechenden Weltzustand.
+* Auch die unterlegene Fraktion soll nach dem Krieg noch eine Rolle spielen.
+
+Gameplay-Belohnung
+
+* Abschluss des Gebiets schaltet eine wichtige Kampffertigkeit frei.
+* Geplante Fähigkeit: Waffen vergiften.
+* Die Waffen verursachen dadurch zusätzlichen Giftschaden.
+
+⸻
+
+Kapitel 4 – Seitliches Gebiet: Das Haus
+
+Grundkonzept
+
+* Eine Nebenwelt rund um ein menschliches Haus.
+* Die Perspektive von Ladybug soll die Umgebung völlig anders erscheinen lassen.
+* Normale menschliche Gegenstände können aus Sicht eines kleinen Marienkäfers gigantisch, grotesk und bedrohlich wirken.
+* Das Gebiet soll teilweise surreal und übernatürlich wirken.
+* Es soll zunächst nicht unbedingt offensichtlich sein, dass es sich um ein normales menschliches Haus handelt.
+* Die Welt kann mit grotesken Umgebungen, überdimensionierten Gegenständen und bedrohlichen visuellen Elementen arbeiten.
+* Drei wichtige Hauptcharaktere sollen auch hier die Geschichte vorantreiben.
+
+Weltzustand A: Das Haus ist noch intakt
+
+* Wenn der Spieler das Gebiet früh besucht, ist das Haus noch normal.
+* Die Umgebung ist noch nicht abgebrannt.
+* Der Spieler entdeckt unter anderem eine beschädigte elektrische Leitung.
+* Aus der Leitung kommen Funken bzw. elektrische Entladungen.
+* Diese Entdeckung dient als Hinweis auf die spätere Elektrizitätsfähigkeit.
+* Das Haus und seine Umgebung können bereits aus der Perspektive von Ladybug grotesk und überdimensional erscheinen.
+
+Weltzustand B: Das Haus ist abgebrannt
+
+* Wenn der Spieler zuerst das obere Gebiet abschließt und anschließend das Haus besucht, ist das Haus bereits abgebrannt.
+* Das Gebiet ist nun von den Folgen des Brandes geprägt.
+* Verkohlte Gegenstände, zerstörte Räume und verbrannte Umgebungen.
+* Die ursprünglich intakte Umgebung wird durch eine verkohlte Version ersetzt.
+* Die Geschichte und die verfügbaren Aufgaben verändern sich entsprechend.
+* Der Brand soll eine nachvollziehbare Verbindung zur beschädigten elektrischen Leitung haben.
+
+Magie- und Fähigkeitssystem
+
+* Das Haus dient als Ausgangspunkt für ein ungewöhnliches Magiesystem.
+* Fähigkeiten können durch menschliche Gegenstände entstehen, die Ladybug entdeckt.
+* Beispiel:
+    * Feuerzeug: Ermöglicht das Erlernen einer Feuerfähigkeit.
+    * Beschädigte Stromleitung: Ermöglicht das Erlernen einer Elektrizitätsfähigkeit.
+* Weitere mögliche Elemente:
+    * Feuer
+    * Elektrizität / Blitz
+    * Wasser
+* Die Fähigkeiten sollen sich aus der Umgebung und den menschlichen Gegenständen ableiten.
+* Die Gegenstände wirken aus der Perspektive eines Marienkäfers wie mächtige magische Artefakte.
+* Die Fähigkeiten sollen auch spielerisch unterschiedliche Einsatzmöglichkeiten haben.
+
+Gameplay-Belohnung
+
+* Das Gebiet soll mehrere elementare Fähigkeiten ermöglichen.
+* Feuer, Elektrizität und Wasser sind die bisher geplanten Elemente.
+* Die genaue Anzahl, Reihenfolge und Freischaltmechanik ist noch offen.
+
+⸻
+
+Kapitel 5 – Rechtes Gebiet: Hauptgeschichte
+
+Grundkonzept
+
+* Das rechte Gebiet bildet den Hauptpfad des Spiels.
+* Hier befindet sich die zentrale Geschichte von Ladybug.
+* Die Hauptgeschichte soll grundsätzlich unabhängig von den Veränderungen der drei Nebenwelten bleiben.
+* Die Motivation von Ladybug muss noch weiter ausgearbeitet werden.
+* Die bisherige Idee rund um das Legen von Eiern könnte als Ausgangspunkt dienen.
+* Diese Idee ist noch nicht endgültig und kann verändert oder verworfen werden.
+* Der Fokus der aktuellen Entwicklungsphase liegt zunächst auf den drei Nebenwelten.
+* Die Hauptgeschichte wird zu einem späteren Zeitpunkt detaillierter ausgearbeitet.
+
+⸻
+
+Kapitel 6 – Boss-Rush-Modus
+
+Grundkonzept
+
+* Der Boss-Rush-Modus befindet sich im Bereich des Hauptpfades.
+* Ursprünglich waren weniger Gegner vorgesehen.
+* Das Konzept wurde auf möglicherweise bis zu sieben Charaktere erweitert.
+* Geplant ist eine Reihe aufeinanderfolgender Bosskämpfe.
+* Zwischen den einzelnen Kämpfen soll es Pausen geben.
+* Die endgültige Anzahl der Gegner ist noch offen:
+    * Drei Gegner als ursprüngliche Variante.
+    * Fünf Gegner als mögliche Erweiterung.
+    * Sieben Gegner als derzeitige Maximalidee.
+* Die einzelnen Gegner und ihre Geschichten sind noch nicht festgelegt.
+
+⸻
+
+Kapitel 7 – Gameplay-Mechaniken und Fähigkeiten
+
+Grundkonzept
+
+* Das Spiel soll ein klassisches 2D-Metroidvania mit Erkundung, Kämpfen und freischaltbaren Fähigkeiten werden.
+* Die unterschiedlichen Gebiete sollen eigene Fähigkeiten und Belohnungen bieten.
+* Fähigkeiten sollen teilweise direkt aus der Umgebung und der jeweiligen Geschichte entstehen.
+
+Bisher geplante Fähigkeiten
+
+Gebiet	Fähigkeit	Ursprung
+Seitlich	Feuer	Beispielsweise durch ein Feuerzeug
+Seitlich	Elektrizität / Blitz	Beschädigte Stromleitung
+Seitlich	Wasser	Noch nicht festgelegt
+Unten	Gift	Abschluss der unterirdischen Kriegsgeschichte
+Oben	Noch offen	Verbindung zum Thema Fliegen
+
+Grundidee des Fähigkeitssystems
+
+* Fähigkeiten sollen nicht einfach beliebig verteilt werden.
+* Jede Fähigkeit soll einen Bezug zum Gebiet haben, in dem sie gefunden oder erlernt wird.
+* Menschliche Gegenstände können aus der Perspektive von Ladybug als magische Artefakte erscheinen.
+* Die Fähigkeiten sollen sowohl für Kämpfe als auch für die Erkundung relevant sein können.
+* Die genaue Verteilung und Kombination der Fähigkeiten muss noch entwickelt werden.
+
+⸻
+
+Kapitel 8 – Dynamische Spielwelt und Reihenfolge der Gebiete
+
+Grundkonzept
+
+* Die drei Nebenwelten können grundsätzlich in unterschiedlicher Reihenfolge besucht werden.
+* Die Reihenfolge der abgeschlossenen Gebiete beeinflusst den Zustand der anderen Gebiete.
+* Der Spieler soll erkennen können, dass die Welt nicht statisch ist.
+* Ereignisse können stattfinden, auch wenn Ladybug gerade in einem anderen Gebiet unterwegs ist.
+* Die Weltveränderungen sollen nicht nur Dialoge betreffen, sondern auch:
+    * Umgebung
+    * NPCs
+    * Gegner
+    * Gebäude
+    * Quests
+    * verfügbare Aufgaben
+    * visuelle Veränderungen
+
+Bereits geplante Beispiele
+
+* Unterirdisches Königreich:
+    * Krieg noch aktiv oder bereits entschieden.
+    * Sieger und Verlierer beeinflussen die Umgebung.
+* Haus:
+    * Intaktes Haus oder abgebranntes Haus.
+    * Elektrische Leitung als frühes Hinweis- und Fähigkeitselement.
+* Oberes Gebiet:
+    * Veränderungen abhängig von der Reihenfolge noch offen.
+
+Ziel
+
+* Die Welt soll sich abhängig vom Fortschritt des Spielers glaubwürdig weiterentwickeln.
+* Unterschiedliche Spielreihenfolgen sollen unterschiedliche Spielerlebnisse ermöglichen.
+* Die Hauptgeschichte bleibt dabei grundsätzlich gleich.
+
+⸻
+
+Kapitel 9 – Noch offene Designentscheidungen
+
+* Endgültige Motivation von Ladybug.
+* Endgültige Hauptgeschichte.
+* Finale Auswahl der beiden Fraktionen im Untergrund.
+* Dritter Hauptcharakter des unterirdischen Gebiets.
+* Konkrete Message der einzelnen Gebiete.
+* Weltveränderungen des oberen Gebiets.
+* Weltveränderungen des Hauses bei weiteren möglichen Besuchsreihenfolgen.
+* Weitere Fähigkeiten und deren konkrete Gameplay-Funktion.
+* Exakte Anzahl der Boss-Rush-Gegner.
+* Zusammenhang zwischen den drei Nebenwelten und der Hauptgeschichte.
+* Gesamtspielzeit und endgültiger Umfang.
+* Geografischer Aufbau der gesamten Spielwelt.
