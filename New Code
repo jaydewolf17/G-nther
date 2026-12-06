@@ -1,0 +1,565 @@
+"""LADYBUG – Prototyp (pygame)
+
+Start:  pip install pygame  &&  python ladybug.py
+
+Steuerung:
+  Pfeile / A D  laufen        Leertaste / W / Hoch  springen (variabel)
+  J / X         Nahkampf      K / C  Element-Fähigkeit   Tab  Element wechseln
+  E             Tür benutzen  F9  Spielstand löschen     Esc  Beenden
+"""
+import json
+import os
+import sys
+
+import pygame
+
+TS, W, H, FPS = 32, 960, 540, 60
+SAVE = "ladybug_save.json"
+GRAV, MAXFALL, SPEED, JUMP = 0.55, 14, 4.2, -11.5
+
+TITLES = {"hub": "Hub", "oben": "Oben: Die Welt des Fliegens", "unten": "Unten: Krieg der Königreiche",
+          "haus": "Seitlich: Das Haus", "rechts": "Rechts: Hauptgeschichte"}
+HUB_DOORS = {"o": "oben", "u": "unten", "h": "haus", "r": "rechts"}
+# Gebiet -> Kartenzeichen -> (Fähigkeit, Name)
+ITEMS = {
+    "oben": {"G": ("fluegel", "Flügel")},
+    "unten": {"G": ("gift", "Gift")},
+    "haus": {"F": ("feuer", "Feuerzeug"), "B": ("strom", "Stromleitung"), "W": ("wasser", "Wasser")},
+}
+ABIL = {"fluegel": "Flügel", "gift": "Gift", "feuer": "Feuer", "strom": "Strom", "wasser": "Wasser"}
+ELEMENTS = ("feuer", "strom", "wasser")
+ELEM_COL = {"feuer": (255, 140, 30), "strom": (255, 240, 60), "wasser": (60, 150, 255)}
+# Faction -> (Name, Reichweite, Schaden)
+WEAPONS = {None: ("Stachel", 40, 1), "ameisen": ("Speer", 64, 1), "termiten": ("Dornklinge", 36, 2)}
+# (Gebiet, Zustand) -> (Hintergrund, Kacheln)
+PAL = {
+    ("hub", "normal"): ((30, 24, 40), (90, 70, 110)),
+    ("oben", "normal"): ((120, 190, 230), (60, 140, 70)),
+    ("unten", "krieg"): ((40, 28, 20), (110, 80, 50)),
+    ("unten", "entschieden"): ((28, 24, 24), (80, 70, 70)),
+    ("haus", "intakt"): ((200, 180, 150), (140, 100, 70)),
+    ("haus", "verbrannt"): ((30, 26, 24), (55, 48, 44)),
+    ("rechts", "normal"): ((60, 20, 30), (120, 50, 60)),
+}
+INTRO = {
+    ("hub", "normal"): "Hub: Tür mit E öffnen. Reihenfolge der Gebiete verändert die Welt!",
+    ("oben", "normal"): "Oben: Die Welt des Fliegens (Thema: Einsamkeit). Klettere zur Baumkrone.",
+    ("unten", "krieg"): "Unten: Der Krieg tobt noch. Wähle eine Seite.",
+    ("unten", "entschieden"): "Unten: Der Krieg ist entschieden. Spüre Widerstandsnester auf.",
+    ("haus", "intakt"): "Das Haus: noch intakt. Vorsicht vor den Funken der Leitung.",
+    ("haus", "verbrannt"): "Das Haus: abgebrannt. Nur verkohlte Reste sind übrig.",
+    ("rechts", "normal"): "Hauptgeschichte: folgt später.",
+}
+
+
+# ---------------------------------------------------------------- Weltzustand
+class World:
+    """Fortschritt + dynamische Weltzustände (Kapitel 8 des GDD)."""
+
+    def __init__(self):
+        self.done, self.abilities, self.faction = [], set(), None
+
+    def state(self, area):
+        if area == "unten":  # Krieg entschieden, sobald zwei andere Nebenstorys fertig sind
+            others = [a for a in self.done if a != "unten"]
+            return "entschieden" if len(others) >= 2 else "krieg"
+        if area == "haus":  # Haus brennt, wenn das obere Gebiet zuerst abgeschlossen wurde
+            return "verbrannt" if "oben" in self.done else "intakt"
+        return "normal"  # oben: Weltveränderung noch offen (GDD Kapitel 9)
+
+    def complete(self, area):
+        if area not in self.done:
+            self.done.append(area)
+
+    def save(self):
+        with open(SAVE, "w", encoding="utf-8") as f:
+            json.dump({"done": self.done, "abilities": sorted(self.abilities), "faction": self.faction}, f)
+
+    def load(self):
+        try:
+            with open(SAVE, encoding="utf-8") as f:
+                d = json.load(f)
+            self.done, self.abilities, self.faction = d["done"], set(d["abilities"]), d["faction"]
+        except (OSError, ValueError, KeyError):
+            pass
+
+
+# ---------------------------------------------------------------- Level-Daten
+def build(w, h, fills=(), marks=()):
+    g = [["."] * w for _ in range(h)]
+
+    def fill(c, x0, y0, x1, y1):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                g[y][x] = c
+
+    for a in ((0, 0, w - 1, 0), (0, h - 1, w - 1, h - 1), (0, 0, 0, h - 1), (w - 1, 0, w - 1, h - 1)):
+        fill("#", *a)
+    for f in fills:
+        fill(*f)
+    for c, x, y in marks:
+        g[y][x] = c
+    return ["".join(r) for r in g]
+
+
+def lvl_hub(_):
+    return build(40, 12, marks=[("o", 5, 10), ("u", 14, 10), ("P", 19, 10), ("h", 23, 10), ("r", 32, 10)])
+
+
+def lvl_oben(_):
+    w, h = 30, 43
+    ys = list(range(h - 4, 3, -3))
+    fills, marks = [], [("P", 3, h - 2), ("D", 1, h - 2)]
+    for i, y in enumerate(ys):
+        x0, x1 = (2, 14) if i % 2 == 0 else (17, 28)
+        fills.append(("#", x0, y, x1, y))
+        if i % 2 == 1 and i < len(ys) - 1:
+            marks.append(("E", (x0 + x1) // 2, y - 1))
+    marks.append(("G", 22, ys[-1] - 1))
+    return build(w, h, fills, marks)
+
+
+def lvl_unten(state):
+    fills = [("#", 8, 10, 13, 10), ("#", 16, 7, 22, 7), ("#", 26, 10, 31, 10), ("#", 34, 7, 40, 7)]
+    marks = [("P", 3, 12), ("D", 1, 12), ("G", 44, 12)]
+    if state == "krieg":
+        marks += [("E", 10, 9), ("E", 19, 6), ("E", 28, 9), ("E", 37, 6), ("E", 24, 12)]
+    else:  # Überreste des Krieges: Trümmer + Widerstandsnester
+        marks += [("E", 19, 6), ("E", 37, 6), ("E", 30, 12)]
+        marks += [("%", x, 12) for x in (6, 15, 25, 35, 41)]
+    return build(46, 14, fills, marks)
+
+
+def lvl_haus(state):
+    fills = [("#", 5, 10, 15, 10), ("#", 19, 7, 27, 7), ("#", 31, 10, 38, 10), ("#", 42, 7, 49, 7)]
+    marks = [("P", 3, 12), ("D", 1, 12), ("W", 10, 9), ("F", 23, 6), ("B", 45, 6)]
+    if state == "intakt":
+        marks += [("^", 18, 12), ("^", 19, 12), ("^", 33, 12), ("^", 34, 12), ("E", 35, 9), ("E", 24, 12)]
+    else:
+        marks += [("E", 9, 9), ("E", 23, 6), ("E", 35, 9), ("E", 46, 6), ("E", 28, 12)]
+        marks += [("%", x, 12) for x in (7, 12, 22, 40, 47)]
+    return build(52, 14, fills, marks)
+
+
+def lvl_rechts(_):
+    return build(24, 12, marks=[("P", 3, 10), ("D", 1, 10)])
+
+
+LEVELS = {"hub": lvl_hub, "oben": lvl_oben, "unten": lvl_unten, "haus": lvl_haus, "rechts": lvl_rechts}
+
+
+class Level:
+    def __init__(self, area, world):
+        self.area, self.state = area, world.state(area)
+        self.rows = LEVELS[area](self.state)
+        self.h, self.w = len(self.rows), len(self.rows[0])
+        self.solid, self.doors, self.items = set(), {}, []
+        self.enemies, self.hazards, self.decor = [], [], []
+        self.spawn = (TS * 2, TS * 2)
+        for y, row in enumerate(self.rows):
+            for x, c in enumerate(row):
+                r = pygame.Rect(x * TS, y * TS, TS, TS)
+                if c == "#":
+                    self.solid.add((x, y))
+                elif c == "P":
+                    self.spawn = (x * TS + 5, y * TS + TS - 26)
+                elif c == "D":
+                    self.doors["hub"] = r
+                elif c in HUB_DOORS:
+                    self.doors[HUB_DOORS[c]] = r
+                elif c == "E":
+                    self.enemies.append(Enemy(x * TS + 4, y * TS + TS - 24))
+                elif c == "^":
+                    self.hazards.append(pygame.Rect(x * TS + 2, y * TS + TS // 2, TS - 4, TS // 2))
+                elif c == "%":
+                    self.decor.append((x, y))
+                elif c in ITEMS.get(area, {}) and ITEMS[area][c][0] not in world.abilities:
+                    self.items.append((r.inflate(-10, -10), c))
+
+    def near(self, r):
+        for y in range(r.top // TS, (r.bottom - 1) // TS + 1):
+            for x in range(r.left // TS, (r.right - 1) // TS + 1):
+                if (x, y) in self.solid:
+                    yield pygame.Rect(x * TS, y * TS, TS, TS)
+
+
+# ---------------------------------------------------------------- Figuren
+class Body:
+    def __init__(self, x, y, w, h):
+        self.r = pygame.Rect(x, y, w, h)
+        self.px, self.py = float(x), float(y)
+        self.vx = self.vy = 0.0
+        self.ground = self.hit_x = False
+
+    def teleport(self, x, y):
+        self.r.topleft = (x, y)
+        self.px, self.py, self.vx, self.vy = float(x), float(y), 0.0, 0.0
+
+    def step(self, lv):
+        self.vy = min(self.vy + GRAV, MAXFALL)
+        vx, vy = self.vx, self.vy
+        self.px += vx
+        self.r.x = round(self.px)
+        self.hit_x = False
+        for t in lv.near(self.r):
+            if self.r.colliderect(t):
+                if vx > 0:
+                    self.r.right = t.left
+                elif vx < 0:
+                    self.r.left = t.right
+                self.px, self.hit_x = self.r.x, True
+        self.py += vy
+        self.r.y = round(self.py)
+        self.ground = False
+        for t in lv.near(self.r):
+            if self.r.colliderect(t):
+                if vy > 0:
+                    self.r.bottom, self.ground = t.top, True
+                elif vy < 0:
+                    self.r.top = t.bottom
+                self.py, self.vy = self.r.y, 0.0
+
+
+class Player(Body):
+    def __init__(self):
+        super().__init__(0, 0, 22, 26)
+        self.hp, self.face = 5, 1
+        self.inv = self.stun = self.coyote = self.buf = self.air = 0
+        self.cd = self.mcd = self.atk = 0
+        self.elem = 0
+        self.hitbox = None
+
+    def update(self, keys, lv, world):
+        for n in ("inv", "stun", "cd", "mcd", "atk", "buf"):
+            setattr(self, n, max(0, getattr(self, n) - 1))
+        if self.stun == 0:
+            d = int(keys[pygame.K_RIGHT] or keys[pygame.K_d]) - int(keys[pygame.K_LEFT] or keys[pygame.K_a])
+            self.vx = d * SPEED
+            if d:
+                self.face = d
+        self.coyote = 6 if self.ground else self.coyote - 1
+        if self.ground:
+            self.air = 1
+        has_wings = "fluegel" in world.abilities
+        if self.buf > 0 and self.coyote > 0:
+            self.vy, self.coyote, self.buf = JUMP, 0, 0
+        elif self.buf > 0 and has_wings and self.air > 0:
+            self.vy, self.air, self.buf = JUMP * 0.9, self.air - 1, 0
+        held = keys[pygame.K_SPACE] or keys[pygame.K_UP] or keys[pygame.K_w]
+        if has_wings and held and self.vy > 1.2:  # Gleiten
+            self.vy = 1.2
+        self.step(lv)
+
+    def cut_jump(self):
+        if self.vy < -3:
+            self.vy *= 0.5
+
+    def hurt(self, from_x):
+        if self.inv > 0:
+            return
+        self.hp -= 1
+        self.inv, self.stun = 70, 12
+        self.vx = 6 if self.r.centerx > from_x else -6
+        self.vy = -6
+
+    def attack(self, lv, world):
+        if self.cd > 0:
+            return
+        _, reach, dmg = WEAPONS[world.faction]
+        self.cd, self.atk = 22, 8
+        x = self.r.right if self.face > 0 else self.r.left - reach
+        self.hitbox = pygame.Rect(x, self.r.y, reach, self.r.h)
+        for e in lv.enemies:
+            if self.hitbox.colliderect(e.r):
+                e.hurt(dmg, self.face * 5)
+                if "gift" in world.abilities:
+                    e.poison = 180
+
+    def owned(self, world):
+        return [e for e in ELEMENTS if e in world.abilities]
+
+    def shoot(self, world, projectiles):
+        own = self.owned(world)
+        if not own or self.mcd > 0:
+            return False
+        self.mcd = 30
+        kind = own[self.elem % len(own)]
+        projectiles.append(Projectile(self.r.centerx, self.r.centery - 3, self.face, kind))
+        return True
+
+
+class Enemy(Body):
+    def __init__(self, x, y):
+        super().__init__(x, y, 24, 24)
+        self.hp, self.dir = 3, -1
+        self.poison = self.stun = self.kb = 0
+
+    def hurt(self, dmg, knock):
+        self.hp -= dmg
+        self.vx, self.vy, self.kb = knock, -3, 10
+
+    def update(self, lv):
+        if self.kb > 0:
+            self.kb -= 1
+        elif self.stun > 0:
+            self.stun -= 1
+            self.vx = 0
+        else:
+            self.vx = self.dir * 1.2
+        if self.poison > 0:
+            self.poison -= 1
+            if self.poison % 45 == 0:
+                self.hp -= 1
+        self.step(lv)
+        if self.kb == 0 and self.stun == 0:
+            ahead = ((self.r.centerx + self.dir * 16) // TS, (self.r.bottom + 2) // TS)
+            if self.hit_x or (self.ground and ahead not in lv.solid):
+                self.dir *= -1
+
+
+class Projectile:
+    def __init__(self, x, y, face, kind):
+        self.r = pygame.Rect(x, y, 12, 8)
+        self.vx, self.kind, self.life, self.alive = face * 7, kind, 50, True
+
+    def update(self, lv):
+        self.r.x += self.vx
+        self.life -= 1
+        if self.life <= 0 or any(self.r.colliderect(t) for t in lv.near(self.r)):
+            self.alive = False
+            return
+        for e in lv.enemies:
+            if self.r.colliderect(e.r):
+                if self.kind == "feuer":
+                    e.hurt(2, 3 * (1 if self.vx > 0 else -1))
+                    e.poison = 120
+                elif self.kind == "strom":
+                    e.hurt(1, 0)
+                    e.stun = 90
+                else:  # Wasser: starker Rückstoß
+                    e.hurt(0, 9 * (1 if self.vx > 0 else -1))
+                self.alive = False
+                return
+
+
+# ---------------------------------------------------------------- Spiel
+class Game:
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((W, H))
+        pygame.display.set_caption("Ladybug – Prototyp")
+        self.clock = pygame.time.Clock()
+        self.font = pygame.font.SysFont("arial", 17)
+        self.big = pygame.font.SysFont("arial", 28, bold=True)
+        self.world = World()
+        self.world.load()
+        self.player = Player()
+        self.msg, self.msg_t, self.choosing, self.t = "", 0, False, 0
+        self.projectiles = []
+        self.enter("hub")
+
+    def say(self, text, frames=240):
+        self.msg, self.msg_t = text, frames
+
+    def enter(self, area, came_from=None):
+        self.level = Level(area, self.world)
+        lv, p = self.level, self.player
+        pos = lv.spawn
+        if came_from in lv.doors:  # beim Zurückkehren vor der passenden Tür erscheinen
+            r = lv.doors[came_from]
+            pos = (r.x + 5, r.y + TS - 26)
+        p.teleport(*pos)
+        self.projectiles = []
+        self.choosing = area == "unten" and lv.state == "krieg" and self.world.faction is None
+        self.say(INTRO[(area, lv.state)])
+        self.world.save()
+
+    def respawn_hub(self):
+        self.player.hp, self.player.inv = 5, 60
+        self.enter("hub")
+        self.say("Besiegt! Zurück im Hub.")
+
+    # ----- Eingaben
+    def handle(self, e):
+        p, lv, w = self.player, self.level, self.world
+        if e.type == pygame.KEYUP and e.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
+            p.cut_jump()
+        if e.type != pygame.KEYDOWN:
+            return
+        k = e.key
+        if k == pygame.K_ESCAPE:
+            w.save()
+            pygame.quit()
+            sys.exit()
+        if self.choosing:
+            if k in (pygame.K_1, pygame.K_2):
+                w.faction = "ameisen" if k == pygame.K_1 else "termiten"
+                self.choosing = False
+                self.say(f"Du kämpfst für die {w.faction.capitalize()}: Waffe {WEAPONS[w.faction][0]}.")
+                w.save()
+            return
+        if k in (pygame.K_SPACE, pygame.K_UP, pygame.K_w):
+            p.buf = 6
+        elif k in (pygame.K_j, pygame.K_x):
+            p.attack(lv, w)
+        elif k in (pygame.K_k, pygame.K_c):
+            if not p.shoot(w, self.projectiles) and not p.owned(w):
+                self.say("Noch keine Element-Fähigkeit (Feuer/Strom/Wasser aus dem Haus).")
+        elif k == pygame.K_TAB:
+            p.elem += 1
+        elif k == pygame.K_e:
+            for target, r in lv.doors.items():
+                if p.r.colliderect(r.inflate(10, 10)):
+                    self.enter(target, lv.area)
+                    break
+        elif k == pygame.K_F9:
+            if os.path.exists(SAVE):
+                os.remove(SAVE)
+            self.world = World()
+            self.player = Player()
+            self.enter("hub")
+            self.say("Neues Spiel gestartet.")
+
+    # ----- Logik
+    def update(self):
+        self.t += 1
+        self.msg_t = max(0, self.msg_t - 1)
+        if self.choosing:
+            return
+        lv, p, w = self.level, self.player, self.world
+        p.update(pygame.key.get_pressed(), lv, w)
+        for e in lv.enemies:
+            e.update(lv)
+            if p.inv == 0 and e.stun == 0 and e.r.colliderect(p.r):
+                p.hurt(e.r.centerx)
+        lv.enemies = [e for e in lv.enemies if e.hp > 0]
+        for hz in lv.hazards:
+            if hz.colliderect(p.r):
+                p.hurt(hz.centerx)
+        for pr in self.projectiles:
+            pr.update(lv)
+        self.projectiles = [pr for pr in self.projectiles if pr.alive]
+        for it in lv.items[:]:
+            if p.r.colliderect(it[0]):
+                ab, name = ITEMS[lv.area][it[1]]
+                if lv.area == "unten" and lv.enemies:
+                    self.say("Besiege zuerst alle Gegner!", 90)
+                    continue
+                lv.items.remove(it)
+                w.abilities.add(ab)
+                text = f"Erhalten: {name}"
+                if not lv.items:
+                    w.complete(lv.area)
+                    text += "  |  Gebiet abgeschlossen! Welt verändert sich."
+                self.say(text)
+                w.save()
+        if p.r.top > lv.h * TS + 200:
+            p.teleport(*lv.spawn)
+        if p.hp <= 0:
+            self.respawn_hub()
+
+    # ----- Zeichnen
+    def draw(self):
+        lv, p, w, s = self.level, self.player, self.world, self.screen
+        bg, tile = PAL[(lv.area, lv.state)]
+        s.fill(bg)
+        cx = max(0, min(p.r.centerx - W // 2, lv.w * TS - W)) if lv.w * TS > W else (lv.w * TS - W) // 2
+        cy = max(0, min(p.r.centery - H // 2, lv.h * TS - H)) if lv.h * TS > H else (lv.h * TS - H) // 2
+        for y in range(max(0, cy // TS), min(lv.h, (cy + H) // TS + 2)):
+            for x in range(max(0, cx // TS), min(lv.w, (cx + W) // TS + 2)):
+                r = pygame.Rect(x * TS - cx, y * TS - cy, TS, TS)
+                if (x, y) in lv.solid:
+                    pygame.draw.rect(s, tile, r)
+                    pygame.draw.rect(s, tuple(max(0, c - 25) for c in tile), r, 2)
+        for x, y in lv.decor:  # Trümmer / verkohlte Reste
+            pygame.draw.polygon(s, (20, 18, 18), [(x * TS - cx + 4, y * TS - cy + TS), (x * TS - cx + 16, y * TS - cy + 12),
+                                                  (x * TS - cx + 28, y * TS - cy + TS)])
+        for hz in lv.hazards:  # Funken
+            r = hz.move(-cx, -cy)
+            pygame.draw.polygon(s, (255, 240, 60), [(r.left, r.bottom), (r.centerx, r.top + (self.t // 4 % 3) * 3), (r.right, r.bottom)])
+        for target, r in lv.doors.items():
+            rr = r.move(-cx, -cy)
+            pygame.draw.rect(s, (230, 200, 120), rr.inflate(-6, 0), 3)
+            label = TITLES[target] + (" [fertig]" if target in w.done else "")
+            t = self.font.render(label, True, (255, 255, 255))
+            s.blit(t, (rr.centerx - t.get_width() // 2, rr.y - 22))
+        for r, c in lv.items:
+            bob = int(3 * pygame.math.Vector2(0, 1).rotate(self.t * 6).y)
+            pygame.draw.circle(s, (255, 215, 80), (r.centerx - cx, r.centery - cy + bob), 10)
+            pygame.draw.circle(s, (255, 255, 255), (r.centerx - cx, r.centery - cy + bob), 10, 2)
+        for e in lv.enemies:
+            r = e.r.move(-cx, -cy)
+            pygame.draw.rect(s, (90, 40, 140) if e.stun else (150, 60, 60), r, border_radius=6)
+            pygame.draw.rect(s, (255, 255, 255), (r.x + 4 + (6 if e.dir > 0 else 0), r.y + 6, 6, 6))
+            if e.poison:
+                pygame.draw.rect(s, (100, 220, 80), (r.x, r.y - 6, r.w, 3))
+        for pr in self.projectiles:
+            pygame.draw.ellipse(s, ELEM_COL[pr.kind], pr.r.move(-cx, -cy))
+        self.draw_ladybug(p.r.move(-cx, -cy))
+        if p.atk and p.hitbox:
+            pygame.draw.rect(s, (255, 255, 255), p.hitbox.move(-cx, -cy), 2)
+        self.draw_hud()
+
+    def draw_ladybug(self, r):
+        s, p = self.screen, self.player
+        if p.inv and p.inv // 4 % 2:
+            return
+        if "fluegel" in self.world.abilities:
+            pygame.draw.ellipse(s, (230, 240, 255), (r.x - 4, r.y - 8, r.w + 8, 14))
+        pygame.draw.ellipse(s, (205, 30, 40), r)
+        pygame.draw.line(s, (20, 20, 20), (r.centerx, r.y + 3), (r.centerx, r.bottom - 3), 2)
+        pygame.draw.circle(s, (20, 20, 20), (r.centerx + p.face * 10, r.y + 10), 7)
+        for dx, dy in ((-6, 9), (5, 7), (-5, 19), (6, 18)):
+            pygame.draw.circle(s, (20, 20, 20), (r.centerx + dx, r.y + dy), 3)
+
+    def draw_hud(self):
+        s, p, w, lv = self.screen, self.player, self.world, self.level
+        for i in range(5):
+            pygame.draw.circle(s, (220, 40, 60) if i < p.hp else (70, 40, 50), (24 + i * 26, 24), 10)
+        own = p.owned(w)
+        sel = own[p.elem % len(own)] if own else None
+        lines = [
+            f"{TITLES[lv.area]}  ({lv.state})   Waffe: {WEAPONS[w.faction][0]}",
+            "Fähigkeiten: " + (", ".join(ABIL[a] + ("*" if a == sel else "") for a in sorted(w.abilities)) or "keine"),
+            "Reihenfolge: " + (" > ".join(TITLES[a].split(":")[0] for a in w.done) or "-")
+            + f"   |  Unten: {w.state('unten')}, Haus: {w.state('haus')}",
+        ]
+        for i, line in enumerate(lines):
+            s.blit(self.font.render(line, True, (255, 255, 255)), (12, 44 + i * 20))
+        if lv.area == "unten" and lv.enemies:
+            s.blit(self.font.render(f"Gegner übrig: {len(lv.enemies)}", True, (255, 200, 120)), (W - 170, 12))
+        if self.msg_t:
+            t = self.font.render(self.msg, True, (255, 255, 255))
+            box = pygame.Rect(W // 2 - t.get_width() // 2 - 12, H - 70, t.get_width() + 24, 34)
+            pygame.draw.rect(s, (0, 0, 0), box, border_radius=8)
+            s.blit(t, (box.x + 12, box.y + 7))
+        if lv.area == "rechts":
+            t = self.big.render("Hauptgeschichte: folgt", True, (255, 255, 255))
+            s.blit(t, (W // 2 - t.get_width() // 2, 140))
+        if self.choosing:
+            ov = pygame.Surface((W, H), pygame.SRCALPHA)
+            ov.fill((0, 0, 0, 190))
+            s.blit(ov, (0, 0))
+            for i, txt in enumerate(("Der Krieg der Königreiche: wähle deine Seite",
+                                     "[1] Ameisen: Speer (große Reichweite, moderater Schaden)",
+                                     "[2] Termiten: Dornklinge (kurze Reichweite, hoher Schaden)")):
+                f = self.big if i == 0 else self.font
+                t = f.render(txt, True, (255, 255, 255))
+                s.blit(t, (W // 2 - t.get_width() // 2, 200 + i * 44))
+
+    def run(self):
+        while True:
+            for e in pygame.event.get():
+                if e.type == pygame.QUIT:
+                    self.world.save()
+                    pygame.quit()
+                    sys.exit()
+                self.handle(e)
+            self.update()
+            self.draw()
+            pygame.display.flip()
+            self.clock.tick(FPS)
+
+
+if __name__ == "__main__":
+    Game().run()
